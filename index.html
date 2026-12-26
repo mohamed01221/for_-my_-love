@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --widget-space: 128px;
+      --widget-space: 152px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,8 +47,11 @@
 
     .gift-wrap {
       position: relative; z-index: 12;
-      display: flex; flex-direction: column; align-items: center; gap: 16px; cursor: pointer;
+      width: 100%;
+      max-width: 340px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; cursor: pointer;
       margin: auto;
+      text-align: center;
       transition: opacity 0.5s ease, transform 0.5s ease;
     }
     .gift-wrap.hidden { opacity: 0; transform: scale(0.85) translateY(-20px); pointer-events: none; position: absolute; }
@@ -70,7 +73,7 @@
 
     .bouquet-ui {
       position: relative; z-index: 11;
-      display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.4vh, 12px);
+      display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.2vh, 10px);
       width: 100%; max-width: 520px; margin: auto;
       opacity: 0; transform: translateY(20px) scale(0.95);
       transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22,1,0.36,1);
@@ -85,16 +88,16 @@
       text-shadow: 0 6px 26px rgba(30,27,75,0.48);
     }
     canvas#bouquetCanvas {
-      width: min(420px, 90vw);
-      max-height: calc(100dvh - var(--widget-space) - 175px);
-      min-height: 160px;
+      width: min(390px, 84vw);
+      max-height: calc(100dvh - var(--widget-space) - 210px);
+      min-height: 140px;
       height: auto;
       object-fit: contain;
       filter: drop-shadow(0 22px 32px rgba(15,23,42,0.38));
     }
     .note {
       font-style: italic;
-      font-size: clamp(1.04rem, 3.6vw, 1.32rem);
+      font-size: clamp(1.02rem, 3.6vw, 1.3rem);
       text-align: center;
       max-width: 440px;
       padding: 0 8px;
@@ -106,7 +109,7 @@
       right: 18px;
       bottom: calc(14px + env(safe-area-inset-bottom));
       width: 318px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(14px);
       border-radius: 16px;
@@ -178,7 +181,7 @@
 
     @media (max-width: 640px) {
       :root {
-        --widget-space: 124px;
+        --widget-space: 156px;
       }
       .music-widget {
         left: 12px;
@@ -196,7 +199,7 @@
 
     @media (max-height: 540px) {
       :root {
-        --widget-space: 108px;
+        --widget-space: 126px;
       }
       .music-widget {
         padding: 8px 10px;
@@ -269,8 +272,8 @@
     const widgetEl = document.getElementById('musicWidget');
 
     function syncWidgetSpace() {
-      const h = widgetEl ? Math.ceil(widgetEl.getBoundingClientRect().height) : 108;
-      document.documentElement.style.setProperty('--widget-space', `${h + 24}px`);
+      const h = widgetEl ? Math.ceil(widgetEl.getBoundingClientRect().height) : 112;
+      document.documentElement.style.setProperty('--widget-space', `${h + 44}px`);
     }
 
     const palettes = [
@@ -450,7 +453,7 @@
         sCtx.beginPath(); sCtx.arc(s.x * innerWidth, s.y * innerHeight, s.r, 0, Math.PI * 2); sCtx.fill();
       }
       const pulse = 1 + Math.sin(st * 1.7) * 0.06;
-      const widgetSpace = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--widget-space')) || 128;
+      const widgetSpace = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--widget-space')) || 152;
       const textBlockReserve = Math.min(185, Math.max(135, innerHeight * 0.24));
       const usableHeight = Math.max(180, innerHeight - widgetSpace - textBlockReserve);
       const usableWidth = Math.max(200, innerWidth - 32);
