@@ -8,13 +8,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --widget-space: 128px;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      height: 100dvh;
+      overflow: hidden;
       font-family: 'Cormorant Garamond', Georgia, serif;
       color: #fff;
+      background: #05030a;
     }
 
     .page {
@@ -23,10 +28,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 16px 128px;
+      padding: clamp(14px, 3vw, 28px) clamp(12px, 3vw, 24px) var(--widget-space);
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      transition: opacity 0.7s ease, transform 0.7s ease;
+      transition: opacity 0.65s ease, transform 0.65s ease;
     }
     .page.hidden { opacity: 0; transform: scale(0.96); pointer-events: none; }
 
@@ -42,29 +48,30 @@
     .gift-wrap {
       position: relative; z-index: 12;
       display: flex; flex-direction: column; align-items: center; gap: 16px; cursor: pointer;
+      margin: auto;
       transition: opacity 0.5s ease, transform 0.5s ease;
     }
     .gift-wrap.hidden { opacity: 0; transform: scale(0.85) translateY(-20px); pointer-events: none; position: absolute; }
-    .gift-box { width: 172px; height: 150px; position: relative; filter: drop-shadow(0 24px 36px rgba(15,23,42,0.42)); }
+    .gift-box { width: clamp(145px, 38vw, 176px); height: clamp(126px, 33vw, 154px); position: relative; filter: drop-shadow(0 24px 36px rgba(15,23,42,0.42)); }
     .box-lid {
-      position: absolute; top: 0; left: -8px; width: 188px; height: 44px; border-radius: 10px;
+      position: absolute; top: 0; left: -5%; width: 110%; height: 30%; border-radius: 10px;
       background: linear-gradient(135deg, #f472b6, #be185d); transform-origin: left bottom;
       transition: transform 0.75s cubic-bezier(0.22,1,0.36,1), opacity 0.5s;
     }
     .box-body {
-      position: absolute; bottom: 0; left: 0; width: 172px; height: 116px; border-radius: 0 0 14px 14px;
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 77%; border-radius: 0 0 14px 14px;
       background: linear-gradient(180deg, #ec4899, #9d174d);
     }
     .box-lid::before, .box-body::before {
-      content: ""; position: absolute; left: 50%; top: 0; width: 28px; height: 100%;
+      content: ""; position: absolute; left: 50%; top: 0; width: 16%; height: 100%;
       transform: translateX(-50%); background: linear-gradient(180deg, #fef08a, #f59e0b);
     }
     .gift-wrap.open .box-lid { transform: rotate(-42deg) translate(-28px,-46px); opacity: 0; }
 
     .bouquet-ui {
       position: relative; z-index: 11;
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      width: 100%; max-width: 460px; margin: auto;
+      display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.4vh, 12px);
+      width: 100%; max-width: 520px; margin: auto;
       opacity: 0; transform: translateY(20px) scale(0.95);
       transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22,1,0.36,1);
       pointer-events: none;
@@ -72,30 +79,33 @@
     .bouquet-ui.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
     .script-title {
       font-family: 'Alex Brush', cursive;
-      font-size: clamp(2.6rem, 11vw, 4.8rem);
-      line-height: 1.05;
+      font-size: clamp(2.4rem, 9vw, 4.8rem);
+      line-height: 1.02;
+      text-align: center;
       text-shadow: 0 6px 26px rgba(30,27,75,0.48);
     }
     canvas#bouquetCanvas {
-      width: min(390px, 88vw);
-      max-height: 40dvh;
+      width: min(420px, 90vw);
+      max-height: calc(100dvh - var(--widget-space) - 175px);
+      min-height: 160px;
       height: auto;
+      object-fit: contain;
       filter: drop-shadow(0 22px 32px rgba(15,23,42,0.38));
     }
     .note {
       font-style: italic;
-      font-size: clamp(1.08rem, 4.2vw, 1.28rem);
+      font-size: clamp(1.04rem, 3.6vw, 1.32rem);
       text-align: center;
-      max-width: 390px;
-      padding: 0 6px;
+      max-width: 440px;
+      padding: 0 8px;
       text-shadow: 0 2px 14px rgba(15,23,42,0.35);
     }
 
     .music-widget {
       position: fixed;
       right: 18px;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      width: 315px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      width: 318px;
       background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(14px);
@@ -118,25 +128,25 @@
     .track-sub { font-size: 0.7rem; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .music-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    .actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
+    .actions { display: flex; gap: 8px; margin-top: 2px; flex-wrap: wrap; justify-content: center; }
     button, .file-btn {
       border: 1px solid rgba(255,255,255,0.48); background: rgba(255,255,255,0.2);
       color: #fff; padding: 9px 17px; border-radius: 999px; cursor: pointer;
       font-family: system-ui, sans-serif; font-size: 0.84rem; backdrop-filter: blur(8px);
       transition: 0.25s; display: inline-flex; align-items: center; justify-content: center;
+      touch-action: manipulation;
     }
     button:hover, .file-btn:hover { background: rgba(255,255,255,0.35); transform: translateY(-1px); }
     .play-pill, .file-btn { padding: 6px 12px; font-size: 0.74rem; }
 
     #spacePage {
       background:
-        radial-gradient(circle at 50% 46%, rgba(236, 72, 153, 0.32), transparent 45%),
+        radial-gradient(circle at 50% 44%, rgba(236, 72, 153, 0.32), transparent 45%),
         radial-gradient(circle at 22% 25%, rgba(129, 140, 248, 0.24), transparent 48%),
         #05030a;
       z-index: 10;
       flex-direction: column;
       justify-content: flex-end;
-      padding-bottom: 136px;
     }
     canvas#spaceCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .space-content {
@@ -145,25 +155,31 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      margin-top: clamp(190px, 44dvh, 270px);
+      gap: 6px;
+      width: 100%;
+      max-width: 480px;
+      margin-top: auto;
     }
     .space-title {
       font-family: 'Alex Brush', cursive;
-      font-size: clamp(2.7rem, 11vw, 4.7rem);
-      line-height: 1.05;
+      font-size: clamp(2.4rem, 9.5vw, 4.7rem);
+      line-height: 1.02;
+      text-align: center;
       text-shadow: 0 0 30px rgba(244, 114, 182, 0.8);
     }
     .space-sub {
       font-style: italic;
-      font-size: clamp(1.08rem, 4.2vw, 1.3rem);
+      font-size: clamp(1.04rem, 3.6vw, 1.32rem);
       opacity: 0.92;
       text-align: center;
-      max-width: 390px;
+      max-width: 420px;
       padding: 0 8px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
+      :root {
+        --widget-space: 124px;
+      }
       .music-widget {
         left: 12px;
         right: 12px;
@@ -172,13 +188,21 @@
         padding: 10px 12px;
         border-radius: 18px;
       }
-      .page {
-        padding: 14px 12px 126px;
-      }
       .actions button {
-        padding: 8px 14px;
-        font-size: 0.8rem;
+        padding: 8px 13px;
+        font-size: 0.79rem;
       }
+    }
+
+    @media (max-height: 540px) {
+      :root {
+        --widget-space: 108px;
+      }
+      .music-widget {
+        padding: 8px 10px;
+        gap: 5px;
+      }
+      .cover { width: 34px; height: 34px; font-size: 1rem; }
     }
   </style>
 </head>
@@ -219,7 +243,7 @@
     </div>
   </section>
 
-  <div class="music-widget">
+  <div class="music-widget" id="musicWidget">
     <div class="music-top">
       <div class="cover">♪</div>
       <div class="track-meta">
@@ -242,6 +266,12 @@
     const gCtx = gCanvas.getContext('2d');
     const bCanvas = document.getElementById('bouquetCanvas');
     const bCtx = bCanvas.getContext('2d');
+    const widgetEl = document.getElementById('musicWidget');
+
+    function syncWidgetSpace() {
+      const h = widgetEl ? Math.ceil(widgetEl.getBoundingClientRect().height) : 108;
+      document.documentElement.style.setProperty('--widget-space', `${h + 24}px`);
+    }
 
     const palettes = [
       { outer: '#4338ca', mid: '#818cf8', inner: '#e0e7ff', center: '#fde68a' },
@@ -288,11 +318,13 @@
     let bloomPhase = 'idle', bloomTime = 0, lastFrame = 0, bloomRaf = null, screenRoses = [];
 
     function resizeGarden() {
+      syncWidgetSpace();
       const dpr = Math.min(devicePixelRatio || 1, 1.5);
       gCanvas.width = innerWidth * dpr; gCanvas.height = innerHeight * dpr;
       gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       screenRoses = [];
-      const step = innerWidth < 600 ? 115 : 148;
+      const minDim = Math.min(innerWidth, innerHeight);
+      const step = minDim < 520 ? 112 : 148;
       const cols = Math.ceil(innerWidth / step) + 1;
       const rows = Math.ceil(innerHeight / step) + 1;
       for (let r = 0; r < rows; r++) {
@@ -301,7 +333,7 @@
           const y = r * step + (Math.random() - 0.5) * 28;
           const dist = Math.hypot(x - innerWidth / 2, y - innerHeight / 2);
           screenRoses.push({
-            x, y, size: (innerWidth < 600 ? 96 : 120) + Math.random() * 38,
+            x, y, size: (minDim < 520 ? 92 : 120) + Math.random() * 38,
             angle: Math.random() * Math.PI * 2,
             delay: Math.min(0.6, dist / (Math.hypot(innerWidth, innerHeight) * 0.65)),
             p: (r + c) % palettes.length
@@ -310,6 +342,7 @@
       }
     }
     addEventListener('resize', resizeGarden);
+    addEventListener('orientationchange', () => setTimeout(resizeGarden, 120));
     resizeGarden();
 
     const bouquetSpots = [
@@ -417,9 +450,13 @@
         sCtx.beginPath(); sCtx.arc(s.x * innerWidth, s.y * innerHeight, s.r, 0, Math.PI * 2); sCtx.fill();
       }
       const pulse = 1 + Math.sin(st * 1.7) * 0.06;
-      const isMobile = innerWidth < 600;
-      const scale = Math.min(innerWidth * (isMobile ? 0.031 : 0.024), innerHeight * 0.022) * pulse;
-      const heartY = isMobile ? innerHeight * 0.34 : innerHeight / 2 - 45;
+      const widgetSpace = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--widget-space')) || 128;
+      const textBlockReserve = Math.min(185, Math.max(135, innerHeight * 0.24));
+      const usableHeight = Math.max(180, innerHeight - widgetSpace - textBlockReserve);
+      const usableWidth = Math.max(200, innerWidth - 32);
+      const scale = Math.min(usableWidth / 34, usableHeight / 32) * pulse;
+      const heartY = Math.max(scale * 15.5 + 16, usableHeight * 0.56);
+
       sCtx.save();
       sCtx.translate(innerWidth / 2, heartY);
       for (const p of heartPts) {
@@ -435,6 +472,7 @@
     function goPage(id) {
       document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
       document.getElementById(id).classList.remove('hidden');
+      syncWidgetSpace();
       if (id === 'spacePage' && !spaceRaf) drawSpace();
     }
 
