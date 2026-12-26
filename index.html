@@ -106,7 +106,7 @@
   </style>
 </head>
 <body>
-  <audio id="songAudio" src="ABBA - The Winner Takes It All [92cwKCU8Z5c].mp3" loop preload="auto"></audio>
+  <audio id="songAudio" src="song.mp3" loop preload="auto"></audio>
 
   <section class="page" id="bouquetPage">
     <canvas id="gardenCanvas"></canvas>
@@ -146,7 +146,7 @@
     <div class="music-top">
       <div class="cover">♪</div>
       <div class="track-meta">
-        <div class="track-name" id="trackTitle">ABBA - The Winner Takes It All</div>
+        <div class="track-name" id="trackTitle">song.mp3</div>
         <div class="track-sub" id="trackSource">Waiting for MP3 file...</div>
       </div>
     </div>
@@ -359,7 +359,6 @@
       if (id === 'spacePage' && !spaceRaf) drawSpace();
     }
 
-    // تشغيل ملف MP3 فقط بدون أي لحن بديل
     const audioEl = document.getElementById('songAudio');
     const mp3Input = document.getElementById('mp3Input');
     const statusEl = document.getElementById('trackSource');
@@ -372,7 +371,7 @@
         statusEl.textContent = 'Playing MP3';
         playBtn.textContent = 'Pause';
       } catch {
-        statusEl.textContent = 'انسخ MP3 جنب index.html أو اضغط Choose MP3';
+        statusEl.textContent = 'تأكد من وجود song.mp3 في الريبو أو اضغط Choose MP3';
         playBtn.textContent = 'Play';
       }
     }
