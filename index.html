@@ -2,14 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>For My Love</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Cormorant Garamond', Georgia, serif; color: #fff; }
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #fff;
+    }
 
     .page {
       position: fixed;
@@ -17,6 +23,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 18px 16px 128px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       transition: opacity 0.7s ease, transform 0.7s ease;
     }
     .page.hidden { opacity: 0; transform: scale(0.96); pointer-events: none; }
@@ -54,55 +63,123 @@
 
     .bouquet-ui {
       position: relative; z-index: 11;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      width: 100%; max-width: 460px; margin: auto;
       opacity: 0; transform: translateY(20px) scale(0.95);
       transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22,1,0.36,1);
       pointer-events: none;
     }
     .bouquet-ui.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
-    .script-title { font-family: 'Alex Brush', cursive; font-size: clamp(3.1rem, 8vw, 4.8rem); text-shadow: 0 6px 26px rgba(30,27,75,0.48); }
-    canvas#bouquetCanvas { width: min(410px, 90vw); height: auto; filter: drop-shadow(0 22px 32px rgba(15,23,42,0.38)); }
-    .note { font-style: italic; font-size: 1.28rem; text-align: center; max-width: 420px; text-shadow: 0 2px 14px rgba(15,23,42,0.35); }
+    .script-title {
+      font-family: 'Alex Brush', cursive;
+      font-size: clamp(2.6rem, 11vw, 4.8rem);
+      line-height: 1.05;
+      text-shadow: 0 6px 26px rgba(30,27,75,0.48);
+    }
+    canvas#bouquetCanvas {
+      width: min(390px, 88vw);
+      max-height: 40dvh;
+      height: auto;
+      filter: drop-shadow(0 22px 32px rgba(15,23,42,0.38));
+    }
+    .note {
+      font-style: italic;
+      font-size: clamp(1.08rem, 4.2vw, 1.28rem);
+      text-align: center;
+      max-width: 390px;
+      padding: 0 6px;
+      text-shadow: 0 2px 14px rgba(15,23,42,0.35);
+    }
 
     .music-widget {
-      position: fixed; right: 18px; bottom: 22px; width: 315px;
-      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(14px); border-radius: 16px; padding: 12px;
-      display: flex; flex-direction: column; gap: 8px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42); z-index: 30;
+      position: fixed;
+      right: 18px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: 315px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(14px);
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+      z-index: 30;
     }
     .music-top { display: flex; align-items: center; gap: 10px; }
     .cover {
-      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
       background: linear-gradient(135deg, #f472b6, #818cf8);
-      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
     }
     .track-meta { flex: 1; min-width: 0; font-family: system-ui, sans-serif; }
     .track-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track-sub { font-size: 0.7rem; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .music-actions { display: flex; gap: 6px; align-items: center; }
+    .music-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    .actions { display: flex; gap: 10px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
+    .actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
     button, .file-btn {
       border: 1px solid rgba(255,255,255,0.48); background: rgba(255,255,255,0.2);
-      color: #fff; padding: 9px 19px; border-radius: 999px; cursor: pointer;
-      font-family: system-ui, sans-serif; font-size: 0.86rem; backdrop-filter: blur(8px);
+      color: #fff; padding: 9px 17px; border-radius: 999px; cursor: pointer;
+      font-family: system-ui, sans-serif; font-size: 0.84rem; backdrop-filter: blur(8px);
       transition: 0.25s; display: inline-flex; align-items: center; justify-content: center;
     }
     button:hover, .file-btn:hover { background: rgba(255,255,255,0.35); transform: translateY(-1px); }
-    .play-pill, .file-btn { padding: 5px 11px; font-size: 0.74rem; }
+    .play-pill, .file-btn { padding: 6px 12px; font-size: 0.74rem; }
 
     #spacePage {
       background:
         radial-gradient(circle at 50% 46%, rgba(236, 72, 153, 0.32), transparent 45%),
         radial-gradient(circle at 22% 25%, rgba(129, 140, 248, 0.24), transparent 48%),
         #05030a;
-      z-index: 10; flex-direction: column;
+      z-index: 10;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 136px;
     }
     canvas#spaceCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .space-content { position: relative; z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 260px; }
-    .space-title { font-family: 'Alex Brush', cursive; font-size: clamp(3.2rem, 7.5vw, 4.7rem); text-shadow: 0 0 30px rgba(244, 114, 182, 0.8); }
-    .space-sub { font-style: italic; font-size: 1.3rem; opacity: 0.92; text-align: center; max-width: 440px; }
+    .space-content {
+      position: relative;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: clamp(190px, 44dvh, 270px);
+    }
+    .space-title {
+      font-family: 'Alex Brush', cursive;
+      font-size: clamp(2.7rem, 11vw, 4.7rem);
+      line-height: 1.05;
+      text-shadow: 0 0 30px rgba(244, 114, 182, 0.8);
+    }
+    .space-sub {
+      font-style: italic;
+      font-size: clamp(1.08rem, 4.2vw, 1.3rem);
+      opacity: 0.92;
+      text-align: center;
+      max-width: 390px;
+      padding: 0 8px;
+    }
+
+    @media (max-width: 600px) {
+      .music-widget {
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        width: auto;
+        padding: 10px 12px;
+        border-radius: 18px;
+      }
+      .page {
+        padding: 14px 12px 126px;
+      }
+      .actions button {
+        padding: 8px 14px;
+        font-size: 0.8rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -215,16 +292,16 @@
       gCanvas.width = innerWidth * dpr; gCanvas.height = innerHeight * dpr;
       gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       screenRoses = [];
-      const step = 148;
+      const step = innerWidth < 600 ? 115 : 148;
       const cols = Math.ceil(innerWidth / step) + 1;
       const rows = Math.ceil(innerHeight / step) + 1;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = c * step + (r % 2 ? 62 : 0) + (Math.random() - 0.5) * 32;
-          const y = r * step + (Math.random() - 0.5) * 32;
+          const x = c * step + (r % 2 ? step * 0.42 : 0) + (Math.random() - 0.5) * 28;
+          const y = r * step + (Math.random() - 0.5) * 28;
           const dist = Math.hypot(x - innerWidth / 2, y - innerHeight / 2);
           screenRoses.push({
-            x, y, size: 120 + Math.random() * 42,
+            x, y, size: (innerWidth < 600 ? 96 : 120) + Math.random() * 38,
             angle: Math.random() * Math.PI * 2,
             delay: Math.min(0.6, dist / (Math.hypot(innerWidth, innerHeight) * 0.65)),
             p: (r + c) % palettes.length
@@ -340,9 +417,11 @@
         sCtx.beginPath(); sCtx.arc(s.x * innerWidth, s.y * innerHeight, s.r, 0, Math.PI * 2); sCtx.fill();
       }
       const pulse = 1 + Math.sin(st * 1.7) * 0.06;
-      const scale = Math.min(innerWidth, innerHeight) * 0.024 * pulse;
+      const isMobile = innerWidth < 600;
+      const scale = Math.min(innerWidth * (isMobile ? 0.031 : 0.024), innerHeight * 0.022) * pulse;
+      const heartY = isMobile ? innerHeight * 0.34 : innerHeight / 2 - 45;
       sCtx.save();
-      sCtx.translate(innerWidth / 2, innerHeight / 2 - 45);
+      sCtx.translate(innerWidth / 2, heartY);
       for (const p of heartPts) {
         const j = Math.sin(st * 2 + p.x) * 1.6;
         sCtx.globalAlpha = 0.9;
