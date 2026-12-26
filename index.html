@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Love</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Cormorant Garamond', Georgia, serif; color: #fff; }
+
+    .page {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .page.hidden { opacity: 0; transform: scale(0.96); pointer-events: none; }
+
+    #bouquetPage {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255,255,255,0.34), transparent 45%),
+        radial-gradient(circle at 50% 55%, #c7d2fe 0%, #818cf8 45%, #312e81 100%);
+      z-index: 5;
+    }
+
+    canvas#gardenCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
+
+    .gift-wrap {
+      position: relative; z-index: 12;
+      display: flex; flex-direction: column; align-items: center; gap: 16px; cursor: pointer;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .gift-wrap.hidden { opacity: 0; transform: scale(0.85) translateY(-20px); pointer-events: none; position: absolute; }
+    .gift-box { width: 172px; height: 150px; position: relative; filter: drop-shadow(0 24px 36px rgba(15,23,42,0.42)); }
+    .box-lid {
+      position: absolute; top: 0; left: -8px; width: 188px; height: 44px; border-radius: 10px;
+      background: linear-gradient(135deg, #f472b6, #be185d); transform-origin: left bottom;
+      transition: transform 0.75s cubic-bezier(0.22,1,0.36,1), opacity 0.5s;
+    }
+    .box-body {
+      position: absolute; bottom: 0; left: 0; width: 172px; height: 116px; border-radius: 0 0 14px 14px;
+      background: linear-gradient(180deg, #ec4899, #9d174d);
+    }
+    .box-lid::before, .box-body::before {
+      content: ""; position: absolute; left: 50%; top: 0; width: 28px; height: 100%;
+      transform: translateX(-50%); background: linear-gradient(180deg, #fef08a, #f59e0b);
+    }
+    .gift-wrap.open .box-lid { transform: rotate(-42deg) translate(-28px,-46px); opacity: 0; }
+
+    .bouquet-ui {
+      position: relative; z-index: 11;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      opacity: 0; transform: translateY(20px) scale(0.95);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22,1,0.36,1);
+      pointer-events: none;
+    }
+    .bouquet-ui.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .script-title { font-family: 'Alex Brush', cursive; font-size: clamp(3.1rem, 8vw, 4.8rem); text-shadow: 0 6px 26px rgba(30,27,75,0.48); }
+    canvas#bouquetCanvas { width: min(410px, 90vw); height: auto; filter: drop-shadow(0 22px 32px rgba(15,23,42,0.38)); }
+    .note { font-style: italic; font-size: 1.28rem; text-align: center; max-width: 420px; text-shadow: 0 2px 14px rgba(15,23,42,0.35); }
+
+    .music-widget {
+      position: fixed; right: 18px; bottom: 22px; width: 315px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(14px); border-radius: 16px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42); z-index: 30;
+    }
+    .music-top { display: flex; align-items: center; gap: 10px; }
+    .cover {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f472b6, #818cf8);
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .track-meta { flex: 1; min-width: 0; font-family: system-ui, sans-serif; }
+    .track-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-sub { font-size: 0.7rem; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .music-actions { display: flex; gap: 6px; align-items: center; }
+
+    .actions { display: flex; gap: 10px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
+    button, .file-btn {
+      border: 1px solid rgba(255,255,255,0.48); background: rgba(255,255,255,0.2);
+      color: #fff; padding: 9px 19px; border-radius: 999px; cursor: pointer;
+      font-family: system-ui, sans-serif; font-size: 0.86rem; backdrop-filter: blur(8px);
+      transition: 0.25s; display: inline-flex; align-items: center; justify-content: center;
+    }
+    button:hover, .file-btn:hover { background: rgba(255,255,255,0.35); transform: translateY(-1px); }
+    .play-pill, .file-btn { padding: 5px 11px; font-size: 0.74rem; }
+
+    #spacePage {
+      background:
+        radial-gradient(circle at 50% 46%, rgba(236, 72, 153, 0.32), transparent 45%),
+        radial-gradient(circle at 22% 25%, rgba(129, 140, 248, 0.24), transparent 48%),
+        #05030a;
+      z-index: 10; flex-direction: column;
+    }
+    canvas#spaceCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .space-content { position: relative; z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 260px; }
+    .space-title { font-family: 'Alex Brush', cursive; font-size: clamp(3.2rem, 7.5vw, 4.7rem); text-shadow: 0 0 30px rgba(244, 114, 182, 0.8); }
+    .space-sub { font-style: italic; font-size: 1.3rem; opacity: 0.92; text-align: center; max-width: 440px; }
+  </style>
+</head>
+<body>
+  <audio id="songAudio" src="ABBA - The Winner Takes It All [92cwKCU8Z5c].mp3" loop preload="auto"></audio>
+
+  <section class="page" id="bouquetPage">
+    <canvas id="gardenCanvas"></canvas>
+
+    <div class="gift-wrap" id="giftWrap" onclick="openGift()">
+      <div class="gift-box">
+        <div class="box-lid"></div>
+        <div class="box-body"></div>
+      </div>
+      <button type="button">Tap to open your gift</button>
+    </div>
+
+    <div class="bouquet-ui" id="bouquetUI">
+      <div class="script-title">For My Love</div>
+      <canvas id="bouquetCanvas" width="440" height="320"></canvas>
+      <div class="note" id="noteText">When words aren't enough, let these flowers say it for me.</div>
+      <div class="actions">
+        <button onclick="nextNote()">Next Note</button>
+        <button onclick="replayBloom()">Replay Bloom</button>
+        <button onclick="goPage('spacePage')">Next Page →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page hidden" id="spacePage">
+    <canvas id="spaceCanvas"></canvas>
+    <div class="space-content">
+      <div class="space-title">In My Universe</div>
+      <div class="space-sub">Every orbit in this galaxy still leads back to your heart.</div>
+      <div class="actions">
+        <button onclick="goPage('bouquetPage')">← Back to Bouquet</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="music-widget">
+    <div class="music-top">
+      <div class="cover">♪</div>
+      <div class="track-meta">
+        <div class="track-name" id="trackTitle">ABBA - The Winner Takes It All</div>
+        <div class="track-sub" id="trackSource">Waiting for MP3 file...</div>
+      </div>
+    </div>
+    <div class="music-actions">
+      <button class="play-pill" id="playBtn" onclick="toggleAudio()">Play</button>
+      <button class="play-pill" onclick="restartAudio()">Restart</button>
+      <label class="file-btn">
+        Choose MP3
+        <input type="file" id="mp3Input" accept="audio/*" hidden />
+      </label>
+    </div>
+  </div>
+
+  <script>
+    const gCanvas = document.getElementById('gardenCanvas');
+    const gCtx = gCanvas.getContext('2d');
+    const bCanvas = document.getElementById('bouquetCanvas');
+    const bCtx = bCanvas.getContext('2d');
+
+    const palettes = [
+      { outer: '#4338ca', mid: '#818cf8', inner: '#e0e7ff', center: '#fde68a' },
+      { outer: '#6d28d9', mid: '#c084fc', inner: '#f3e8ff', center: '#fef08a' },
+      { outer: '#be185d', mid: '#f472b6', inner: '#fce7f3', center: '#fef08a' },
+      { outer: '#1d4ed8', mid: '#60a5fa', inner: '#dbeafe', center: '#fde047' },
+    ];
+
+    const roseCache = palettes.map((pal) => {
+      const c = document.createElement('canvas');
+      c.width = 180; c.height = 180;
+      const ctx = c.getContext('2d');
+      ctx.translate(90, 90);
+      const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 84);
+      glow.addColorStop(0, pal.inner + '55');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(0, 0, 84, 0, Math.PI * 2); ctx.fill();
+
+      const layers = [
+        { count: 8, dist: 0.64, w: 0.52, h: 0.4, color: pal.outer },
+        { count: 6, dist: 0.42, w: 0.42, h: 0.32, color: pal.mid },
+        { count: 5, dist: 0.22, w: 0.3, h: 0.24, color: pal.inner },
+      ];
+      for (const layer of layers) {
+        for (let i = 0; i < layer.count; i++) {
+          const a = (i / layer.count) * Math.PI * 2 + layer.dist * 3;
+          const r = 64 * layer.dist;
+          ctx.save();
+          ctx.translate(Math.cos(a) * r, Math.sin(a) * r);
+          ctx.rotate(a + Math.PI / 2);
+          ctx.fillStyle = layer.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 64 * layer.w * 0.55, 64 * layer.h * 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.fillStyle = pal.center;
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+      return c;
+    });
+
+    let bloomPhase = 'idle', bloomTime = 0, lastFrame = 0, bloomRaf = null, screenRoses = [];
+
+    function resizeGarden() {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      gCanvas.width = innerWidth * dpr; gCanvas.height = innerHeight * dpr;
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      screenRoses = [];
+      const step = 148;
+      const cols = Math.ceil(innerWidth / step) + 1;
+      const rows = Math.ceil(innerHeight / step) + 1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = c * step + (r % 2 ? 62 : 0) + (Math.random() - 0.5) * 32;
+          const y = r * step + (Math.random() - 0.5) * 32;
+          const dist = Math.hypot(x - innerWidth / 2, y - innerHeight / 2);
+          screenRoses.push({
+            x, y, size: 120 + Math.random() * 42,
+            angle: Math.random() * Math.PI * 2,
+            delay: Math.min(0.6, dist / (Math.hypot(innerWidth, innerHeight) * 0.65)),
+            p: (r + c) % palettes.length
+          });
+        }
+      }
+    }
+    addEventListener('resize', resizeGarden);
+    resizeGarden();
+
+    const bouquetSpots = [
+      { x: 118, y: 158, s: 102, p: 0 }, { x: 162, y: 120, s: 114, p: 1 },
+      { x: 220, y: 102, s: 126, p: 2 }, { x: 278, y: 120, s: 114, p: 3 },
+      { x: 322, y: 158, s: 102, p: 0 }, { x: 146, y: 175, s: 110, p: 3 },
+      { x: 196, y: 162, s: 120, p: 0 }, { x: 246, y: 162, s: 120, p: 1 },
+      { x: 296, y: 175, s: 110, p: 2 }, { x: 220, y: 145, s: 118, p: 2 }
+    ];
+
+    function renderBouquet(t) {
+      bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+      const leaves = [[120, 210, -0.7], [160, 235, -0.4], [280, 235, 0.4], [320, 210, 0.7]];
+      for (const [lx, ly, rot] of leaves) {
+        bCtx.save(); bCtx.translate(lx, ly); bCtx.rotate(rot);
+        bCtx.fillStyle = '#15803d'; bCtx.beginPath(); bCtx.ellipse(0, 0, 56, 20, 0, 0, Math.PI * 2); bCtx.fill();
+        bCtx.restore();
+      }
+      const wrapGrad = bCtx.createLinearGradient(110, 175, 330, 320);
+      wrapGrad.addColorStop(0, '#ffffff'); wrapGrad.addColorStop(0.6, '#e2e8f0'); wrapGrad.addColorStop(1, '#cbd5e1');
+      bCtx.fillStyle = wrapGrad;
+      bCtx.beginPath(); bCtx.moveTo(106, 172); bCtx.lineTo(334, 172); bCtx.lineTo(256, 318); bCtx.lineTo(184, 318); bCtx.closePath(); bCtx.fill();
+
+      bCtx.strokeStyle = '#db2777'; bCtx.lineWidth = 12; bCtx.lineCap = 'round';
+      bCtx.beginPath(); bCtx.moveTo(176, 268); bCtx.quadraticCurveTo(220, 290, 264, 268); bCtx.stroke();
+      bCtx.fillStyle = '#f472b6'; bCtx.beginPath(); bCtx.arc(220, 277, 12, 0, Math.PI * 2); bCtx.fill();
+
+      bouquetSpots.forEach((spot, i) => {
+        const sway = Math.sin(t * 0.9 + i) * 2;
+        bCtx.save(); bCtx.translate(spot.x + sway, spot.y); bCtx.rotate(i * 0.5);
+        bCtx.drawImage(roseCache[spot.p], -spot.s / 2, -spot.s / 2, spot.s, spot.s);
+        bCtx.restore();
+      });
+    }
+
+    function loopBloom(now = 0) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000 || 0.016);
+      lastFrame = now;
+      bloomTime += dt;
+      gCtx.clearRect(0, 0, innerWidth, innerHeight);
+
+      if (bloomPhase === 'fullscreen') {
+        for (const r of screenRoses) {
+          const p = Math.max(0, Math.min(1, (bloomTime - r.delay) / 0.7));
+          const ease = 1 - Math.pow(1 - p, 3);
+          const sz = r.size * ease;
+          if (sz > 2) {
+            gCtx.save(); gCtx.translate(r.x, r.y); gCtx.rotate(r.angle); gCtx.globalAlpha = ease * 0.95;
+            gCtx.drawImage(roseCache[r.p], -sz / 2, -sz / 2, sz, sz);
+            gCtx.restore();
+          }
+        }
+        if (bloomTime > 2.15) { bloomPhase = 'settling'; bloomTime = 0; }
+      } else if (bloomPhase === 'settling') {
+        const p = Math.min(1, bloomTime / 0.85);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const tx = innerWidth / 2, ty = innerHeight / 2 + 10;
+        for (const r of screenRoses) {
+          const x = r.x + (tx - r.x) * ease;
+          const y = r.y + (ty - r.y) * ease;
+          const sz = r.size * (1 - ease * 0.65);
+          gCtx.save(); gCtx.translate(x, y); gCtx.globalAlpha = 1 - ease;
+          gCtx.drawImage(roseCache[r.p], -sz / 2, -sz / 2, sz, sz);
+          gCtx.restore();
+        }
+        renderBouquet(bloomTime);
+        if (p >= 1) {
+          bloomPhase = 'bouquet';
+          document.getElementById('bouquetUI').classList.add('show');
+        }
+      } else if (bloomPhase === 'bouquet') {
+        renderBouquet(bloomTime);
+      }
+
+      bloomRaf = requestAnimationFrame(loopBloom);
+    }
+
+    const sCanvas = document.getElementById('spaceCanvas');
+    const sCtx = sCanvas.getContext('2d');
+    const stars = Array.from({ length: 180 }, () => ({
+      x: Math.random(), y: Math.random(), r: Math.random() * 1.9 + 0.4, tw: Math.random() * 6.28
+    }));
+    const heartPts = Array.from({ length: 280 }, (_, i) => {
+      const t = (i / 280) * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+      return { x, y, s: Math.random() * 2.6 + 1.2 };
+    });
+    let st = 0, spaceRaf = null;
+
+    function resizeSpace() {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      sCanvas.width = innerWidth * dpr; sCanvas.height = innerHeight * dpr;
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener('resize', resizeSpace);
+    resizeSpace();
+
+    function drawSpace() {
+      st += 0.02;
+      sCtx.clearRect(0, 0, innerWidth, innerHeight);
+      for (const s of stars) {
+        sCtx.globalAlpha = 0.45 + 0.55 * Math.sin(st * 1.5 + s.tw);
+        sCtx.fillStyle = '#fff';
+        sCtx.beginPath(); sCtx.arc(s.x * innerWidth, s.y * innerHeight, s.r, 0, Math.PI * 2); sCtx.fill();
+      }
+      const pulse = 1 + Math.sin(st * 1.7) * 0.06;
+      const scale = Math.min(innerWidth, innerHeight) * 0.024 * pulse;
+      sCtx.save();
+      sCtx.translate(innerWidth / 2, innerHeight / 2 - 45);
+      for (const p of heartPts) {
+        const j = Math.sin(st * 2 + p.x) * 1.6;
+        sCtx.globalAlpha = 0.9;
+        sCtx.fillStyle = p.x > 0 ? '#f472b6' : '#c084fc';
+        sCtx.beginPath(); sCtx.arc(p.x * scale + j, p.y * scale + j, p.s, 0, Math.PI * 2); sCtx.fill();
+      }
+      sCtx.restore();
+      spaceRaf = requestAnimationFrame(drawSpace);
+    }
+
+    function goPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'spacePage' && !spaceRaf) drawSpace();
+    }
+
+    // تشغيل ملف MP3 فقط بدون أي لحن بديل
+    const audioEl = document.getElementById('songAudio');
+    const mp3Input = document.getElementById('mp3Input');
+    const statusEl = document.getElementById('trackSource');
+    const playBtn = document.getElementById('playBtn');
+
+    async function playAudio() {
+      try {
+        audioEl.volume = 0.85;
+        await audioEl.play();
+        statusEl.textContent = 'Playing MP3';
+        playBtn.textContent = 'Pause';
+      } catch {
+        statusEl.textContent = 'انسخ MP3 جنب index.html أو اضغط Choose MP3';
+        playBtn.textContent = 'Play';
+      }
+    }
+
+    function toggleAudio() {
+      if (audioEl.paused) playAudio();
+      else {
+        audioEl.pause();
+        playBtn.textContent = 'Play';
+      }
+    }
+
+    function restartAudio() {
+      audioEl.currentTime = 0;
+      playAudio();
+    }
+
+    mp3Input.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      document.getElementById('trackTitle').textContent = file.name.replace(/\.[^.]+$/, '');
+      audioEl.src = URL.createObjectURL(file);
+      playAudio();
+    });
+
+    function openGift() {
+      const g = document.getElementById('giftWrap');
+      g.classList.add('open');
+      playAudio();
+      setTimeout(() => {
+        g.classList.add('hidden');
+        bloomPhase = 'fullscreen';
+        bloomTime = 0;
+        lastFrame = performance.now();
+        if (!bloomRaf) bloomRaf = requestAnimationFrame(loopBloom);
+      }, 550);
+    }
+
+    function replayBloom() {
+      document.getElementById('bouquetUI').classList.remove('show');
+      bloomPhase = 'fullscreen';
+      bloomTime = 0;
+    }
+
+    const notes = [
+      "When words aren't enough, let these flowers say it for me.",
+      "Every petal carries a quiet wish for your smile.",
+      "Still my favorite reason to brighten the day."
+    ];
+    let nIdx = 0;
+    function nextNote() {
+      nIdx = (nIdx + 1) % notes.length;
+      document.getElementById('noteText').textContent = notes[nIdx];
+    }
+  </script>
+</body>
+</html>
